@@ -27,6 +27,13 @@ jobs:
 
       - run: pip install -r requirements_test.txt
 
+      # pip ignores the versions Home Assistant pins for its own dependencies.
+      # Apply them, so a new upstream release cannot break the tests.
+      - name: Apply Home Assistant package constraints
+        run: |
+          constraints=$(python -c "from importlib.util import find_spec; print(find_spec('homeassistant').submodule_search_locations[0])")/package_constraints.txt
+          pip install -r requirements_test.txt -c "$constraints"
+
       - if: matrix.pyvicare != 'latest'
         run: pip install "PyViCare==${{ matrix.pyvicare }}"
 
